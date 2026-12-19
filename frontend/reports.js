@@ -697,6 +697,111 @@ function setBreakdownKind(kind) {
   renderReport();
 }
 
+// Breakdown donut callouts: a leader line from each slice to a label with
+// its name and share of the total ("Groceries 24%"). Labels sit left/right
+// of the donut by which half the slice's midpoint is in, are pushed apart
+// vertically so neighbours never overlap, and are ellipsised to the side
+// padding. Chart.js has no built-in for this, so it's an inline plugin.
+// Side room for the labels: a bit less on phone-width canvases.
+function _donutCalloutPadding(chart) {
+  const narrow = chart.width < 440;
+  const x = narrow ? Math.round(chart.width * 0.3) : 108;
+  return { left: x, right: x, top: 28, bottom: 28 };
+}
+
+function _fmtSharePct(part, total) {
+  if (!(total > 0)) return '0%';
+  const pct = (part / total) * 100;
+  if (pct > 0 && pct < 1) return '<1%';
+  return `${Math.round(pct)}%`;
+}
+
+function _donutCalloutPlugin() {
+  return {
+    id: 'donutCallouts',
+    afterDatasetsDraw(chart) {
+      const meta = chart.getDatasetMeta(0);
+      const data = chart.data.datasets[0].data;
+      const labels = chart.data.labels;
+      const colors = chart.data.datasets[0].backgroundColor;
+      const total = data.reduce((s, v) => s + (v > 0 ? v : 0), 0);
+      if (!meta.data.length || !(total > 0)) return;
+      const { ctx, chartArea, width, height } = chart;
+      const cx = (chartArea.left + chartArea.right) / 2;
+      const cy = (chartArea.top + chartArea.bottom) / 2;
+      const r = meta.data[0].outerRadius;
+      const fontFamily = getComputedStyle(document.body).fontFamily;
+      const fontSize = width < 440 ? 10 : 11.5;
+      const lineGap = fontSize + 5;
+
+      const items = meta.data
+        .map((arc, i) => {
+          if (!(data[i] > 0)) return null;
+          const mid = (arc.startAngle + arc.endAngle) / 2;
+          const cos = Math.cos(mid);
+          const sin = Math.sin(mid);
+          return {
+            i,
+            right: cos >= 0,
+            x0: cx + cos * (r + 2),
+            y0: cy + sin * (r + 2),
+            x1: cx + cos * (r + 12),
+            y1: cy + sin * (r + 12),
+            y: cy + sin * (r + 12),
+            text: `${labels[i]} ${_fmtSharePct(data[i], total)}`,
+            color: Array.isArray(colors) ? colors[i] : colors,
+          };
+        })
+        .filter(Boolean);
+
+      // Spread each side's labels so they're at least lineGap apart and
+      // stay inside the canvas.
+      const minY = fontSize / 2 + 2;
+      const maxY = height - fontSize / 2 - 2;
+      for (const side of [true, false]) {
+        const list = items.filter((it) => it.right === side).sort((a, b) => a.y - b.y);
+        for (let k = 0; k < list.length; k++) {
+          const prev = k ? list[k - 1].y + lineGap : minY;
+          list[k].y = Math.max(list[k].y, prev);
+        }
+        for (let k = list.length - 1; k >= 0; k--) {
+          const next = k < list.length - 1 ? list[k + 1].y - lineGap : maxY;
+          list[k].y = Math.min(list[k].y, next);
+        }
+      }
+
+      ctx.save();
+      ctx.font = `500 ${fontSize}px ${fontFamily}`;
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 1;
+      const textColor = cssColor('--text2');
+      for (const it of items) {
+        const xEnd = it.right ? cx + r + 22 : cx - r - 22;
+        const room = it.right ? width - xEnd - 6 : xEnd - 6;
+        let text = it.text;
+        if (ctx.measureText(text).width > room) {
+          const pct = text.slice(text.lastIndexOf(' '));
+          let name = text.slice(0, text.lastIndexOf(' '));
+          while (name.length > 1 && ctx.measureText(name + '…' + pct).width > room) {
+            name = name.slice(0, -1);
+          }
+          text = name + '…' + pct;
+        }
+        ctx.strokeStyle = it.color;
+        ctx.beginPath();
+        ctx.moveTo(it.x0, it.y0);
+        ctx.lineTo(it.x1, it.y);
+        ctx.lineTo(xEnd, it.y);
+        ctx.stroke();
+        ctx.fillStyle = textColor;
+        ctx.textAlign = it.right ? 'left' : 'right';
+        ctx.fillText(text, it.right ? xEnd + 4 : xEnd - 4, it.y);
+      }
+      ctx.restore();
+    },
+  };
+}
+
 // "Aufteilung": one donut report with an entity toggle (categories/tags) and a
 // direction toggle (expenses/income). Merges the former category- and tag-
 // analysis reports into a single, consistent breakdown.
@@ -726,7 +831,7 @@ function _breakdownCategories(body, txs, controls) {
   body.innerHTML = `
           ${segmented}
           <div class="report-section">
-            <div class="donut-wrap">
+            <div class="donut-wrap has-callouts">
               <canvas id="categoriesDonut" role="img" aria-label="${_escAttr(donutLabel)}"></canvas>
               <div class="donut-center">
                 <div class="donut-center-value">${fmtCurrency(total)}</div>
@@ -753,13 +858,17 @@ function _breakdownCategories(body, txs, controls) {
     },
     options: {
       responsive: true,
-      maintainAspectRatio: true,
+      maintainAspectRatio: false,
       cutout: '64%',
+      layout: {
+        padding: (c) => _donutCalloutPadding(c.chart),
+      },
       plugins: {
         legend: { display: false },
         tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${fmtCurrency(ctx.parsed)}` } },
       },
     },
+    plugins: [_donutCalloutPlugin()],
   });
 }
 
@@ -814,7 +923,7 @@ function _breakdownTags(body, txs, controls) {
   body.innerHTML = `
           ${segmented}
           <div class="report-section">
-            <div class="donut-wrap">
+            <div class="donut-wrap has-callouts">
               <canvas id="tagsDonut" role="img" aria-label="${_escAttr(donutLabel)}"></canvas>
               <div class="donut-center">
                 <div class="donut-center-value">${fmtCurrency(total)}</div>
@@ -841,13 +950,17 @@ function _breakdownTags(body, txs, controls) {
     },
     options: {
       responsive: true,
-      maintainAspectRatio: true,
+      maintainAspectRatio: false,
       cutout: '64%',
+      layout: {
+        padding: (c) => _donutCalloutPadding(c.chart),
+      },
       plugins: {
         legend: { display: false },
         tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${fmtCurrency(ctx.parsed)}` } },
       },
     },
+    plugins: [_donutCalloutPlugin()],
   });
 
   _bindTagDrill(body);

@@ -3810,6 +3810,14 @@
         margin: 0 auto;
         aspect-ratio: 1;
       }
+      /* Breakdown donuts with callout labels: wider than tall, so the labels
+         have room on both sides. The donut stays centred (symmetric chart
+         padding), so .donut-center still lines up with its hole. */
+      .donut-wrap.has-callouts {
+        max-width: 680px;
+        aspect-ratio: auto;
+        height: 300px;
+      }
       .donut-center {
         position: absolute;
         inset: 0;
