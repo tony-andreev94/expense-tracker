@@ -333,9 +333,13 @@
          ============================================================ */
       html[data-theme='black'] {
         --bg-grouped: #000000;
-        --bg-canvas: #121212;
+        /* Menus and cards a few steps above black so they read as surfaces
+           (the page itself stays pure black for OLED). */
+        --bg-canvas: #1c1c1c;
+        --glass-drawer: color-mix(in srgb, #141414 94%, transparent);
+        --glass-modal: color-mix(in srgb, #161616 94%, transparent);
 
-        --glass-thin: rgba(18, 18, 18, 0.85);
+        --glass-thin: rgba(28, 28, 28, 0.88);
         --glass-chrome: rgba(0, 0, 0, 0.9);
 
         --hairline: rgba(255, 255, 255, 0.14);
@@ -4441,8 +4445,10 @@
           --glass-chrome: rgba(28, 28, 30, 1);
         }
         html[data-theme='black'] {
-          --glass-thin: rgba(18, 18, 18, 0.96);
+          --glass-thin: rgba(28, 28, 28, 0.96);
           --glass-chrome: rgba(0, 0, 0, 1);
+          --glass-drawer: #141414;
+          --glass-modal: #161616;
         }
       }
       @media (prefers-reduced-transparency: reduce) {
@@ -4459,8 +4465,10 @@
           --glass-chrome: rgba(28, 28, 30, 1);
         }
         html[data-theme='black'] {
-          --glass-thin: rgba(18, 18, 18, 0.96);
+          --glass-thin: rgba(28, 28, 28, 0.96);
           --glass-chrome: rgba(0, 0, 0, 1);
+          --glass-drawer: #141414;
+          --glass-modal: #161616;
         }
       }
 
