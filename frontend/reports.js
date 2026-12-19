@@ -861,7 +861,11 @@ function _breakdownGroupToggleMarkup(g) {
 // The breakdown donut (categories and tags share it): callout labels, and a
 // tap on the "Other" slice or its label expands the grouped small slices.
 function _breakdownDonut(canvasId, g) {
-  const slices = g.slices;
+  // Chart.js draws slices clockwise from 12 o'clock. Feeding them smallest-
+  // first makes the biggest slice end at 12 o'clock, i.e. the chart reads
+  // counterclockwise from the top, biggest first. The list below keeps its
+  // biggest-first order.
+  const slices = [...g.slices].reverse();
   const isOtherHit = (chart, evt, els) => {
     if (els && els.length && slices[els[0].index]?.other) return true;
     const boxes = chart.$calloutBoxes || [];
