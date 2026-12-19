@@ -67,37 +67,6 @@ describe('_applyCatLocally (categories.js)', () => {
   });
 });
 
-describe('_applyGoalLocally (goals.js)', () => {
-  let appState, apply;
-  beforeEach(() => {
-    appState = {
-      nav: { activePanel: 'transactions' },
-      goals: {
-        list: [
-          { id: 1, name: 'Car', direction: 'save_up', category_id: 5, target_amount: '100.00' },
-        ],
-      },
-    };
-    ({ _applyGoalLocally: apply } = load('goals.js', ['_applyGoalLocally'], { appState }));
-  });
-
-  it('PUT updates the matching goal', () => {
-    apply('PUT', 1, { name: 'New Car', target_amount: '200.00' });
-    expect(appState.goals.list[0]).toMatchObject({ name: 'New Car', target_amount: '200.00' });
-  });
-
-  it('POST appends a provisional goal', () => {
-    apply('POST', null, { name: 'Holiday', category_id: 7 });
-    expect(appState.goals.list).toHaveLength(2);
-    expect(appState.goals.list[1].id).toBeLessThan(0);
-  });
-
-  it('DELETE removes the matching goal', () => {
-    apply('DELETE', 1);
-    expect(appState.goals.list).toHaveLength(0);
-  });
-});
-
 describe('_applyBudgetLocally (budgets.js)', () => {
   let appState, apply;
   beforeEach(() => {

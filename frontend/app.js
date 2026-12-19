@@ -344,7 +344,6 @@ async function _bootFromCache(hint) {
   loadCategoryIconSprite();
   await Promise.all([
     loadTags({ cached: true }),
-    loadGoals({ cached: true }),
     loadBudgets({ cached: true }),
     loadRecurringRules({ cached: true }),
   ]);
@@ -433,7 +432,6 @@ async function _loadBootData(me, { fromCache } = {}) {
   const others = Promise.all([
     loadCategoryIconSprite(),
     loadTags(),
-    loadGoals(),
     loadBudgets(),
     loadRecurringRules(),
   ]);
@@ -524,7 +522,6 @@ function onI18nChanged() {
   }
   renderAll();
   if (appState.nav.activePanel === 'charts') renderReport();
-  if (appState.nav.activePanel === 'goals') renderGoalsView();
   if (appState.nav.activePanel === 'recurring') renderRecurringView();
 }
 
@@ -631,12 +628,6 @@ async function init() {
   }
   rebuildMonthNames();
   document.addEventListener('i18n:changed', onI18nChanged);
-  // Re-evaluate goal-card suffix wrapping on viewport/orientation change.
-  window.addEventListener('resize', () => {
-    if (appState.nav.activePanel !== 'goals') return;
-    clearTimeout(appState.nav.goalRelayoutTimer);
-    appState.nav.goalRelayoutTimer = setTimeout(_relayoutGoalTargets, 150);
-  });
   applyTheme(loadTheme());
   syncDisplaySelects();
   applyRange({ skipRender: true });

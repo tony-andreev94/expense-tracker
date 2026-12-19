@@ -478,13 +478,11 @@ async function refreshDomainAfterSync() {
   await Promise.all([
     loadTags(),
     loadCategories(),
-    loadGoals(),
     loadBudgets(),
     loadRecurringRules(),
   ]);
   renderTagList();
   renderCategories();
-  if (appState.nav.activePanel === 'goals') await renderGoalsView();
   if (appState.nav.activePanel === 'budgets') await renderBudgetsView();
   if (appState.nav.activePanel === 'recurring') await renderRecurringView();
   await loadAndRender();
@@ -704,10 +702,9 @@ document.addEventListener('keydown', (e) => {
     closeCatModal();
     return;
   }
-  // The three editors the FAB opens on their views (goals / budgets /
+  // The three editors the FAB opens on their views (budgets /
   // recurring). The category modal above can stack on top of them.
   for (const [id, close] of [
-    ['goalModalOverlay', closeGoalModal],
     ['budgetModalOverlay', closeBudgetModal],
     ['recurringModalOverlay', closeRecurringModal],
   ]) {

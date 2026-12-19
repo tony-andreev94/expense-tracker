@@ -31,7 +31,7 @@ async function primeInstantStart(page, desc) {
       tags: [],
     });
     const cache = await caches.open('pocketlog-api-e2e');
-    const paths = ['/categories', '/tags', '/goals', '/budgets', '/recurring'];
+    const paths = ['/categories', '/tags', '/budgets', '/recurring'];
     paths.push(_monthTransactionsPath());
     for (const p of paths) {
       const res = await fetch(API + p, { credentials: 'same-origin' });

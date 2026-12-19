@@ -395,10 +395,6 @@
               <span class="drawer-nav-icon-wrap" aria-hidden="true"><svg class="ui-icon"><use href="#icon-receipt" /></svg></span>
               <span class="drawer-nav-label" data-i18n="nav.transactions">Buchungsübersicht</span>
             </button>
-            <button class="drawer-nav-item" data-panel="goals" data-action="showPanel" data-args='["goals"]' style="--nav-icon-bg: var(--green)">
-              <span class="drawer-nav-icon-wrap" aria-hidden="true"><svg class="ui-icon"><use href="#icon-target" /></svg></span>
-              <span class="drawer-nav-label" data-i18n="nav.goals">Ziele</span>
-            </button>
             <button class="drawer-nav-item" data-panel="budgets" data-action="showPanel" data-args='["budgets"]' style="--nav-icon-bg: var(--green)">
               <span class="drawer-nav-icon-wrap" aria-hidden="true"><svg class="ui-icon"><use href="#icon-gauge" /></svg></span>
               <span class="drawer-nav-label" data-i18n="nav.budgets">Budgets</span>
@@ -1093,11 +1089,6 @@
       <div id="categoryViewList"></div>
     </div>
 
-    <!-- GOALS VIEW (savings + debt trackers) -->
-    <div class="panel" id="panel-goals">
-      <div id="goalsViewList"></div>
-    </div>
-
     <!-- BUDGETS VIEW (per-category spending caps) -->
     <div class="panel" id="panel-budgets">
       <div id="budgetsViewList"></div>
@@ -1467,90 +1458,6 @@
             class="submit-btn btn-destructive"
             id="catDeleteBtn"
             data-action="deleteCategoryEdit"
-            data-i18n="common.delete"
-          >
-            Löschen
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- GOAL MODAL (create / edit savings or debt goal) -->
-    <div class="modal-overlay" id="goalModalOverlay" data-action="closeOnBackdrop" data-args='["@event", "closeGoalModal"]'>
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
-        <div class="modal-header">
-          <button class="modal-cancel-btn" data-action="closeGoalModal" aria-label="Schließen" data-i18n-attr="aria-label:common.close">
-            <svg class="ui-icon" aria-hidden="true"><use href="#icon-close" /></svg>
-          </button>
-          <h2 id="goalModalTitle" data-i18n="goals.editTitle">Ziel bearbeiten</h2>
-        </div>
-        <div class="modal-body">
-          <div class="form-group">
-            <label data-i18n="goals.name">Name</label>
-            <input type="text" id="goalEditName" maxlength="100" />
-          </div>
-          <div class="form-group">
-            <label data-i18n="goals.direction">Art</label>
-            <div class="select-wrap">
-              <select id="goalEditDirection" data-action-change="onGoalDirectionChange">
-                <option value="save_up" data-i18n="goals.directionSaveUp">Sparen</option>
-                <option value="pay_down" data-i18n="goals.directionPayDown">Schulden abbauen</option>
-              </select>
-              <svg class="ui-icon select-chevron" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
-            </div>
-          </div>
-          <div class="form-group">
-            <label id="goalCatSearchLabel" for="goalCatSearch" data-i18n="goals.category">Kategorie</label>
-            <div class="search-wrap cat-chooser-search">
-              <span class="search-icon" aria-hidden="true">
-                <svg class="ui-icon"><use href="#icon-search" /></svg>
-              </span>
-              <input
-                class="search-input"
-                id="goalCatSearch"
-                type="search"
-                maxlength="100"
-                placeholder="Kategorie suchen oder anlegen"
-                data-i18n-attr="placeholder:categories.searchOrCreate"
-                enterkeyhint="done"
-                inputmode="search"
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="off"
-                spellcheck="false"
-                data-action-input="filterCatChooser"
-                data-action-keydown="handleCatChooserKey"
-                data-args='["goal", "@value", "@event"]'
-              />
-            </div>
-            <!-- The row is the selection: the chosen category carries the
-                 accent, so nothing is listed twice. -->
-            <div class="cat-suggestions" id="goalCatSuggestions" role="group" aria-labelledby="goalCatSearchLabel"></div>
-            <p class="cat-chooser-hint" id="goalCatSuggestionsHint" role="status" hidden></p>
-          </div>
-          <div class="form-group">
-            <label id="goalInitialLabel" data-i18n="goals.initialAmount">Startbetrag</label>
-            <input type="text" class="amount-input" id="goalEditInitial" placeholder="0,00" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]{0,2}" autocomplete="off" />
-          </div>
-          <div class="form-group">
-            <label id="goalTargetLabel" data-i18n="goals.targetAmount">Zielbetrag</label>
-            <input type="text" class="amount-input" id="goalEditTarget" placeholder="0,00" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]{0,2}" autocomplete="off" />
-          </div>
-          <div class="form-group">
-            <label data-i18n="goals.startDate">Startdatum</label>
-            <input type="date" id="goalEditStartDate" />
-          </div>
-          <div class="form-group">
-            <label data-i18n="goals.color">Farbe</label>
-            <div class="color-swatches" id="goalEditColors"></div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="submit-btn" data-action="saveGoalEdit" data-i18n="common.save">Speichern</button>
-          <button
-            class="submit-btn btn-destructive"
-            id="goalDeleteBtn"
-            data-action="deleteGoalEdit"
             data-i18n="common.delete"
           >
             Löschen
@@ -2053,7 +1960,6 @@
     <script src="/reports.js?v=__APP_VERSION__" defer></script>
     <script src="/booking.js?v=__APP_VERSION__" defer></script>
     <script src="/categories.js?v=__APP_VERSION__" defer></script>
-    <script src="/goals.js?v=__APP_VERSION__" defer></script>
     <script src="/budgets.js?v=__APP_VERSION__" defer></script>
     <script src="/recurring.js?v=__APP_VERSION__" defer></script>
     <script src="/settings.js?v=__APP_VERSION__" defer></script>

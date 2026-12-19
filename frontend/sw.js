@@ -59,7 +59,6 @@ const SHELL_CRITICAL = [
   v('/reports.js'),
   v('/booking.js'),
   v('/categories.js'),
-  v('/goals.js'),
   v('/budgets.js'),
   v('/recurring.js'),
   v('/settings.js'),
@@ -113,7 +112,6 @@ function isNetworkFirstShell(url) {
     url.pathname === '/reports.js' ||
     url.pathname === '/booking.js' ||
     url.pathname === '/categories.js' ||
-    url.pathname === '/goals.js' ||
     url.pathname === '/budgets.js' ||
     url.pathname === '/recurring.js' ||
     url.pathname === '/settings.js' ||

@@ -12,7 +12,6 @@ const { loginViaApi, bootIntoApp, gotoPanel, modalSettled } = require('./helpers
 // Titles and labels are compared through the app's own tr(): the suite
 // account's language is whatever an earlier spec left it at.
 const FAB_TARGETS = [
-  { panel: 'goals', title: 'nav.goals', overlay: 'goalModalOverlay' },
   { panel: 'budgets', title: 'nav.budgets', overlay: 'budgetModalOverlay' },
   { panel: 'recurring', title: 'nav.recurring', overlay: 'recurringModalOverlay' },
 ];

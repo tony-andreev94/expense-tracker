@@ -384,18 +384,6 @@ const CAT_CHOOSERS = {
     // only on save.
     type: () => document.getElementById('recEditType')?.value || 'out',
   },
-  goal: {
-    input: 'goalCatSearch',
-    row: 'goalCatSuggestions',
-    hint: 'goalCatSuggestionsHint',
-    // A savings goal fills up from income, a debt tracker is paid down by
-    // expenses — so the goal's direction picks the side to rank by.
-    type: () => (document.getElementById('goalEditDirection')?.value === 'pay_down' ? 'out' : 'in'),
-    taken: () => _goalTakenCategoryIds(appState.goals.editingId),
-    // The new-goal form names itself after the chosen category for as long as
-    // the name is still its own suggestion.
-    onSelect: () => _syncGoalNameToCategory(),
-  },
   budget: {
     input: 'budgetCatSearch',
     row: 'budgetCatSuggestions',

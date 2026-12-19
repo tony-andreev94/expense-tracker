@@ -59,17 +59,13 @@ test('first-run setup, core views, and a transaction CRUD round-trip', async ({ 
   await expect(page.locator('.fab')).toBeVisible();
   await expectNoRawKeys(page, 'main view');
 
-  // Drawer carries the nav labels (incl. nav.goals).
+  // Drawer carries the nav labels.
   await page.click('.hamburger-btn');
-  await expect(page.locator('[data-panel="goals"]')).toBeVisible();
+  await expect(page.locator('[data-panel="goals"]')).toHaveCount(0);
   await expect(page.locator('[data-panel="budgets"]')).toBeVisible();
   await expectNoRawKeys(page, 'navigation drawer');
 
-  // Goals view renders (the goals.* i18n regression lived here).
-  await gotoPanel(page, 'goals');
-  await expectNoRawKeys(page, 'goals view');
-
-  // Budgets view renders (same i18n-regression risk as goals; budget.* keys).
+  // Budgets view renders (budget.* keys).
   await gotoPanel(page, 'budgets');
   await expectNoRawKeys(page, 'budgets view');
 

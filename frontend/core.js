@@ -907,12 +907,6 @@ const PANELS = {
     monthScoped: true,
     render: () => renderCategoryView(),
   },
-  goals: {
-    titleKey: 'nav.goals',
-    bodyClass: 'on-goals',
-    fab: { action: 'openGoalModal', labelKey: 'goals.create' },
-    render: () => renderGoalsView(),
-  },
   budgets: {
     titleKey: 'nav.budgets',
     monthScoped: true,
