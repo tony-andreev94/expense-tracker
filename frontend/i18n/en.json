@@ -426,6 +426,12 @@
     "incomePerTag": "Income per tag",
     "incomeTotal": "Total income",
     "breakdownSelect": "Choose direction",
+
+    "groupOther": "Rest",
+
+    "showAllSlices": "Show all",
+
+    "groupSmallSlices": "Group small ones",
     "noExpenses": "No expenses in this period.",
     "noTagExpenses": "No tagged expenses in this period.",
     "noIncome": "No income in this period.",

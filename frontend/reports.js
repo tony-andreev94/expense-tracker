@@ -770,6 +770,7 @@ function _donutCalloutPlugin() {
         }
       }
 
+      chart.$calloutBoxes = [];
       ctx.save();
       ctx.font = `500 ${fontSize}px ${fontFamily}`;
       ctx.textBaseline = 'middle';
@@ -796,10 +797,113 @@ function _donutCalloutPlugin() {
         ctx.fillStyle = textColor;
         ctx.textAlign = it.right ? 'left' : 'right';
         ctx.fillText(text, it.right ? xEnd + 4 : xEnd - 4, it.y);
+        // Hit box for taps on the label (at least 32px tall for touch).
+        const tw = ctx.measureText(text).width;
+        const tx0 = it.right ? xEnd - 4 : xEnd - 4 - tw;
+        chart.$calloutBoxes.push({
+          i: it.i,
+          x0: tx0,
+          x1: tx0 + tw + 8,
+          y0: it.y - Math.max(16, lineGap / 2),
+          y1: it.y + Math.max(16, lineGap / 2),
+        });
       }
       ctx.restore();
     },
   };
+}
+
+// Small-slice grouping: slices under BREAKDOWN_SMALL_SHARE of the total are
+// merged into one neutral "Other" slice (only when there are at least two of
+// them). Tapping that slice or its label — or the toggle under the chart —
+// expands to every slice; the toggle groups them again. The choice lives in
+// appState.reports.breakdownExpanded for the session.
+const BREAKDOWN_SMALL_SHARE = 0.03;
+
+function _groupBreakdownSlices(slices) {
+  const total = slices.reduce((s, x) => s + x.value, 0);
+  const small = total > 0 ? slices.filter((x) => x.value / total < BREAKDOWN_SMALL_SHARE) : [];
+  const groupable = small.length >= 2;
+  if (!groupable || appState.reports.breakdownExpanded) {
+    return { slices, groupable, grouped: false };
+  }
+  const big = slices.filter((x) => !small.includes(x));
+  const other = {
+    label: `${tr('reports.groupOther')} (${small.length})`,
+    value: small.reduce((s, x) => s + x.value, 0),
+    color: cssColor('--text3'),
+    other: true,
+  };
+  return { slices: [...big, other], groupable, grouped: true };
+}
+
+function toggleBreakdownGroup() {
+  appState.reports.breakdownExpanded = !appState.reports.breakdownExpanded;
+  renderReport();
+}
+
+function _breakdownGroupToggleMarkup(g) {
+  if (!g.groupable) return '';
+  const key = g.grouped ? 'reports.showAllSlices' : 'reports.groupSmallSlices';
+  return `<button type="button" class="breakdown-group-toggle" data-action="toggleBreakdownGroup" aria-expanded="${!g.grouped}">
+              <span>${tr(key)}</span>
+              <svg class="ui-icon" aria-hidden="true"><use href="#icon-chevron-down" /></svg>
+            </button>`;
+}
+
+// The breakdown donut (categories and tags share it): callout labels, and a
+// tap on the "Other" slice or its label expands the grouped small slices.
+function _breakdownDonut(canvasId, g) {
+  const slices = g.slices;
+  const isOtherHit = (chart, evt, els) => {
+    if (els && els.length && slices[els[0].index]?.other) return true;
+    const boxes = chart.$calloutBoxes || [];
+    const { x, y } = evt;
+    return boxes.some((b) => slices[b.i]?.other && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1);
+  };
+  chartInsts.breakdown = new Chart(document.getElementById(canvasId), {
+    type: 'doughnut',
+    data: {
+      labels: slices.map((x) => x.label),
+      datasets: [
+        {
+          data: slices.map((x) => x.value),
+          backgroundColor: slices.map((x) => x.color),
+          borderWidth: 0,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '64%',
+      layout: {
+        padding: (c) => _donutCalloutPadding(c.chart),
+      },
+      // Slice taps: Chart.js resolves the arc. Label taps: listeners below.
+      onClick: (evt, els) => {
+        if (g.grouped && els.length && slices[els[0].index]?.other) toggleBreakdownGroup();
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${fmtCurrency(ctx.parsed)}` } },
+      },
+    },
+    plugins: [_donutCalloutPlugin()],
+  });
+  // Chart.js only reports clicks inside the chart area to onClick, and the
+  // labels sit in the padding around it — so labels get their own listeners.
+  const canvas = chartInsts.breakdown.canvas;
+  const chart = chartInsts.breakdown;
+  const onLabel = (e) => g.grouped && isOtherHit(chart, { x: e.offsetX, y: e.offsetY }, null);
+  canvas.addEventListener('click', (e) => {
+    if (onLabel(e)) toggleBreakdownGroup();
+  });
+  canvas.addEventListener('mousemove', (e) => {
+    const els = chart.getElementsAtEventForMode(e, 'nearest', { intersect: true }, false);
+    const onSlice = g.grouped && els.length && slices[els[0].index]?.other;
+    canvas.style.cursor = onSlice || onLabel(e) ? 'pointer' : '';
+  });
 }
 
 // "Aufteilung": one donut report with an entity toggle (categories/tags) and a
@@ -827,6 +931,13 @@ function _breakdownCategories(body, txs, controls) {
     dir === 'out' ? 'reports.expensesPerCategory' : 'reports.incomePerCategory',
   );
   const totalLabel = tr(dir === 'out' ? 'reports.expensesTotal' : 'reports.incomeTotal');
+  const g = _groupBreakdownSlices(
+    sorted.map((c) => ({
+      label: getCatById(c.catId)?.name || '',
+      value: c.amount,
+      color: getCatById(c.catId)?.color || cssColor('--accent'),
+    })),
+  );
 
   body.innerHTML = `
           ${segmented}
@@ -838,38 +949,14 @@ function _breakdownCategories(body, txs, controls) {
                 <div class="donut-center-label">${totalLabel}</div>
               </div>
             </div>
+            ${_breakdownGroupToggleMarkup(g)}
           </div>
           <div class="report-section">
             ${sorted.map((c) => _catRowMarkup(c.catId, c.amount, max, { drillDown: true, positive: dir === 'in' })).join('')}
           </div>
         `;
 
-  chartInsts.breakdown = new Chart(document.getElementById('categoriesDonut'), {
-    type: 'doughnut',
-    data: {
-      labels: sorted.map((c) => getCatById(c.catId)?.name || ''),
-      datasets: [
-        {
-          data: sorted.map((c) => c.amount),
-          backgroundColor: sorted.map((c) => getCatById(c.catId)?.color || cssColor('--accent')),
-          borderWidth: 0,
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: '64%',
-      layout: {
-        padding: (c) => _donutCalloutPadding(c.chart),
-      },
-      plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${fmtCurrency(ctx.parsed)}` } },
-      },
-    },
-    plugins: [_donutCalloutPlugin()],
-  });
+  _breakdownDonut('categoriesDonut', g);
 }
 
 // The ledger search filtered to one category or tag over the report range —
@@ -919,6 +1006,9 @@ function _breakdownTags(body, txs, controls) {
   const max = sorted[0].amount;
   const donutLabel = tr(dir === 'out' ? 'reports.expensesPerTag' : 'reports.incomePerTag');
   const totalLabel = tr(dir === 'out' ? 'reports.expensesTotal' : 'reports.incomeTotal');
+  const g = _groupBreakdownSlices(
+    sorted.map((t) => ({ label: t.name, value: t.amount, color: _tagColor(t.name) })),
+  );
 
   body.innerHTML = `
           ${segmented}
@@ -930,38 +1020,14 @@ function _breakdownTags(body, txs, controls) {
                 <div class="donut-center-label">${totalLabel}</div>
               </div>
             </div>
+            ${_breakdownGroupToggleMarkup(g)}
           </div>
           <div class="report-section">
             ${sorted.map((t) => _tagRowMarkup(t.name, t.amount, max, { drillDown: true, positive: dir === 'in' })).join('')}
           </div>
         `;
 
-  chartInsts.breakdown = new Chart(document.getElementById('tagsDonut'), {
-    type: 'doughnut',
-    data: {
-      labels: sorted.map((t) => t.name),
-      datasets: [
-        {
-          data: sorted.map((t) => t.amount),
-          backgroundColor: sorted.map((t) => _tagColor(t.name)),
-          borderWidth: 0,
-        },
-      ],
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: '64%',
-      layout: {
-        padding: (c) => _donutCalloutPadding(c.chart),
-      },
-      plugins: {
-        legend: { display: false },
-        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${fmtCurrency(ctx.parsed)}` } },
-      },
-    },
-    plugins: [_donutCalloutPlugin()],
-  });
+  _breakdownDonut('tagsDonut', g);
 
   _bindTagDrill(body);
 }

@@ -3818,6 +3818,34 @@
         aspect-ratio: auto;
         height: 300px;
       }
+      /* "Show all / Group small" switch under the breakdown donut. */
+      .breakdown-group-toggle {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        margin: var(--space-4) auto 0;
+        min-height: var(--btn-chrome-size);
+        padding: 0 var(--space-12);
+        background: transparent;
+        border: 0;
+        color: var(--accent-text);
+        font-family: inherit;
+        font-size: var(--fs-footnote);
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .breakdown-group-toggle .ui-icon {
+        width: var(--fs-caption);
+        height: var(--fs-caption);
+      }
+      .breakdown-group-toggle[aria-expanded="true"] .ui-icon {
+        transform: rotate(180deg);
+      }
+      .breakdown-group-toggle:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+        border-radius: var(--r-sm);
+      }
       .donut-center {
         position: absolute;
         inset: 0;
