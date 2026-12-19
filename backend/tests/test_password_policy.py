@@ -1,5 +1,6 @@
-"""Passwort-Policy: 6 Zeichen + Großbuchstabe + Kleinbuchstabe + Zahl +
-Sonderzeichen. Greift auf jedem „neuen" Passwort (Setup, Self-Change,
+"""Passwort-Policy (customised): nur Mindestlänge 6 Zeichen. Die
+Klassen-Helfer werden weiter einzeln getestet, aber nicht mehr erzwungen.
+Greift auf jedem „neuen" Passwort (Setup, Self-Change,
 Admin-Create, Admin-Reset) — Login-Passwort bleibt absichtlich ungeprüft,
 damit das Backend keinen Hinweis leakt, was am Input formal falsch war."""
 
@@ -61,51 +62,59 @@ def test_validate_password_complexity_lists_all_missing_classes():
     assert "special" in msg
 
 
-# ── Schema-Integration: NewPassword via SetupRequest ──────────────────────
+# ── Schema-Integration: NewPassword (customised policy: length only) ─────
 
 
-def test_setup_request_rejects_password_without_uppercase():
-    with pytest.raises(ValidationError) as exc:
-        schemas.SetupRequest(username="ok", password="nur-klein-1234!")
-    # Stable code surfaces in the ValidationError; missing class in context.
-    assert "password_complexity" in str(exc.value)
-    assert "upper" in str(exc.value)
+@pytest.mark.parametrize("value", ["abcdef", "nur-klein", "123456", "simple-password"])
+def test_setup_request_accepts_any_password_of_min_length(value):
+    req = schemas.SetupRequest(username="ok", password=value)
+    assert req.password == value
 
 
 def test_setup_request_rejects_password_too_short_with_clear_error():
-    """Zu kurz hat Vorrang vor der Klassen-Prüfung — Pydantic prüft
-    ``Field(min_length=...)`` zuerst. Nicht super wichtig, aber wir
-    pinnen das Verhalten, damit zukünftige Refactors es nicht unbemerkt
-    drehen."""
     with pytest.raises(ValidationError) as exc:
-        schemas.SetupRequest(username="ok", password="Ab1!")
+        schemas.SetupRequest(username="ok", password="Ab1!x")
     assert "6" in str(exc.value) or "short" in str(exc.value).lower()
 
 
-def test_change_password_request_enforces_policy_on_new_password():
+def test_change_password_request_only_checks_length():
+    req = schemas.ChangePasswordRequest(
+        current_password=TEST_PASSWORD, new_password="simple"
+    )
+    assert req.new_password == "simple"
     with pytest.raises(ValidationError):
         schemas.ChangePasswordRequest(
-            current_password=TEST_PASSWORD,
-            new_password="missing-special-class-1234",  # kein Großbuchstabe
+            current_password=TEST_PASSWORD, new_password="short"
         )
 
 
-def test_admin_user_create_enforces_policy():
+def test_admin_user_create_only_checks_length():
+    assert (
+        schemas.AdminUserCreate(username="newone", password="simple").password
+        == "simple"
+    )
     with pytest.raises(ValidationError):
-        schemas.AdminUserCreate(username="newone", password="too-simple-pw-1234")
+        schemas.AdminUserCreate(username="newone", password="12345")
 
 
-def test_admin_password_reset_enforces_policy():
+def test_admin_password_reset_only_checks_length():
+    assert schemas.AdminPasswordReset(new_password="simple").new_password == "simple"
     with pytest.raises(ValidationError):
-        schemas.AdminPasswordReset(new_password="too-simple-pw-1234")
+        schemas.AdminPasswordReset(new_password="12345")
+
+
+def test_password_max_length_still_enforced():
+    with pytest.raises(ValidationError):
+        schemas.SetupRequest(
+            username="ok", password="a" * (schemas.MAX_PASSWORD_LENGTH + 1)
+        )
 
 
 # ── HTTP-Endpoint sieht das auch ──────────────────────────────────────────
 
 
-def test_setup_endpoint_returns_422_on_weak_password(app, db_session):
-    """Defense-in-Depth: der Pydantic-Validator stoppt schwache Passwörter
-    bereits am Wire — das Backend bekommt sie gar nicht erst zu sehen."""
+def test_setup_endpoint_returns_422_on_short_password(app, db_session):
+    """The Pydantic validator rejects too-short passwords on the wire."""
     from app import models
 
     # Setup-Modus aktivieren — alle User löschen.
@@ -117,7 +126,7 @@ def test_setup_endpoint_returns_422_on_weak_password(app, db_session):
         "/api/auth/setup",
         json={
             "username": f"admin-{uuid.uuid4().hex[:8]}",
-            "password": "missing-uppercase-1!",
+            "password": "abc",
         },
     )
     assert res.status_code == 422

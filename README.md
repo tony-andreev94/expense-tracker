@@ -133,8 +133,7 @@ docker run -d \
 ### 2. Initial setup
 
 On first access (`http://<host>:8000`) a setup screen appears. Create the first admin
-account (username + password, minimum 6 characters with upper/lowercase letters, a
-number, and a special character). Additional users are created by the admin under
+account (username + password, minimum 6 characters). Additional users are created by the admin under
 _Settings → User Management_.
 
 ### External MariaDB (optional)
@@ -238,8 +237,7 @@ untrusted networks.
 
 ## Login & Security
 
-- **Password policy**: minimum 6 characters with upper/lowercase letters, a number,
-  and a special character
+- **Password policy**: minimum 6 characters
 - **Brute-force protection**: after several failed attempts an automatic lockout period
   kicks in; admins can lift it via _Reset Password_
 - **Per-IP throttle**: failed logins (and setup probes) are additionally counted per

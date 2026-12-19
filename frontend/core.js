@@ -693,27 +693,12 @@ function _propagateCsrfToken(token) {
   } catch (_) {}
 }
 
-// Password policy: 6 chars + 4 character classes. Mirrors the
-// server-side rule in schemas.validate_password_complexity — both
-// places must stay in sync. Unicode-property regex so "Ä", "ß", "é"
-// count as letters like on the server (and not as special
-// characters).
+// Password policy (customised): minimum 6 chars, nothing else. Mirrors
+// MIN_PASSWORD_LENGTH in backend/app/schemas.py — both places must stay in sync.
 const PWD_MIN_LENGTH = 6;
 function validateNewPassword(pw) {
   if (pw.length < PWD_MIN_LENGTH) {
     return tr('pwd.tooShort', { n: PWD_MIN_LENGTH });
-  }
-  if (!/\p{Lu}/u.test(pw)) {
-    return tr('pwd.needUpper');
-  }
-  if (!/\p{Ll}/u.test(pw)) {
-    return tr('pwd.needLower');
-  }
-  if (!/\d/.test(pw)) {
-    return tr('pwd.needDigit');
-  }
-  if (!/[^\p{L}\p{N}]/u.test(pw)) {
-    return tr('pwd.needSpecial');
   }
   return null;
 }

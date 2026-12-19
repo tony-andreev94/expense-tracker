@@ -137,7 +137,7 @@ def test_change_password_rejects_short_new_password(app, db_session):
     client, _ = _force_pw_client(app, db_session)
     res = client.post(
         "/api/auth/change-password",
-        json={"current_password": TEST_PASSWORD, "new_password": "tooshort"},
+        json={"current_password": TEST_PASSWORD, "new_password": "short"},
     )
     assert res.status_code == 422
 

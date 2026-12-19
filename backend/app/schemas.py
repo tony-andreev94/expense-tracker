@@ -790,10 +790,9 @@ class ApiKeyCreateResponse(BaseModel):
 
 
 # -------- Auth --------
-# Passwort-Policy: 6 Zeichen Mindestlänge plus vier Zeichenklassen
-# (Groß/Klein/Zahl/Sonderzeichen). NIST 800-63B erlaubt es, Komplexität
-# wegzulassen, aber Org-/Audit-Anforderungen verlangen sie häufig —
-# wir setzen sie deshalb explizit durch. Max 128 ist DoS-Schutz: ein
+# Password policy (customised): minimum 6 characters, no character-class
+# rules (NIST 800-63B allows dropping complexity). The class helpers below are
+# kept but no longer enforced on new passwords. Max 128 ist DoS-Schutz: ein
 # 10-MB-„Passwort" würde sonst den Argon2-Worker blockieren.
 MIN_PASSWORD_LENGTH = 6
 MAX_PASSWORD_LENGTH = 128
@@ -840,7 +839,6 @@ def validate_password_complexity(value: str) -> str:
 NewPassword = Annotated[
     str,
     Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH),
-    AfterValidator(validate_password_complexity),
 ]
 
 # Username-Allowlist. Slug-Form, ASCII-only — gleiche Bounds wie früher

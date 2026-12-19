@@ -94,18 +94,6 @@ def _cmd_reset_admin_password(args: argparse.Namespace) -> int:
                 file=sys.stderr,
             )
             return 1
-        # validate_password_complexity raises a PydanticCustomError (stable
-        # code for the API). The CLI is operator-facing, so print a plain
-        # English policy hint instead of the machine code.
-        if schemas.password_missing_classes(password):
-            print(
-                f"At least {schemas.MIN_PASSWORD_LENGTH} characters, with an "
-                "uppercase letter, a lowercase letter, a digit and a special "
-                "character.",
-                file=sys.stderr,
-            )
-            return 1
-
         user.password_hash = auth.hash_password(password)
         user.force_change_password = True
         user.failed_login_count = 0
