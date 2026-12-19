@@ -1,4 +1,4 @@
-"""Passwort-Policy: 12 Zeichen + Großbuchstabe + Kleinbuchstabe + Zahl +
+"""Passwort-Policy: 6 Zeichen + Großbuchstabe + Kleinbuchstabe + Zahl +
 Sonderzeichen. Greift auf jedem „neuen" Passwort (Setup, Self-Change,
 Admin-Create, Admin-Reset) — Login-Passwort bleibt absichtlich ungeprüft,
 damit das Backend keinen Hinweis leakt, was am Input formal falsch war."""
@@ -79,7 +79,7 @@ def test_setup_request_rejects_password_too_short_with_clear_error():
     drehen."""
     with pytest.raises(ValidationError) as exc:
         schemas.SetupRequest(username="ok", password="Ab1!")
-    assert "12" in str(exc.value) or "short" in str(exc.value).lower()
+    assert "6" in str(exc.value) or "short" in str(exc.value).lower()
 
 
 def test_change_password_request_enforces_policy_on_new_password():

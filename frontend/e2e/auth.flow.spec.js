@@ -11,7 +11,7 @@ const { loginViaApi, bootIntoApp, expectNoRawKeys } = require('./helpers');
 
 const RUN = Date.now();
 const USER = `flowuser${RUN}`;
-// All satisfy the policy (>= 12 chars, four classes). TEMP is admin-set, so
+// All satisfy the policy (>= 6 chars, four classes). TEMP is admin-set, so
 // the user lands in force-change; the two strong passwords differ so the
 // modal's "must differ" check passes.
 const TEMP_PASS = 'Flow-Temp-Pass-1';

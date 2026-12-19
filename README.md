@@ -133,7 +133,7 @@ docker run -d \
 ### 2. Initial setup
 
 On first access (`http://<host>:8000`) a setup screen appears. Create the first admin
-account (username + password, minimum 12 characters with upper/lowercase letters, a
+account (username + password, minimum 6 characters with upper/lowercase letters, a
 number, and a special character). Additional users are created by the admin under
 _Settings → User Management_.
 
@@ -238,7 +238,7 @@ untrusted networks.
 
 ## Login & Security
 
-- **Password policy**: minimum 12 characters with upper/lowercase letters, a number,
+- **Password policy**: minimum 6 characters with upper/lowercase letters, a number,
   and a special character
 - **Brute-force protection**: after several failed attempts an automatic lockout period
   kicks in; admins can lift it via _Reset Password_

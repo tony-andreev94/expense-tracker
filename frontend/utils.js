@@ -367,7 +367,7 @@ function _passwordErrorKey(data) {
   if (!e) return null;
   const ctx = e.ctx || {};
   if (e.type === 'string_too_short')
-    return { key: 'pwd.tooShort', params: { n: ctx.min_length != null ? ctx.min_length : 12 } };
+    return { key: 'pwd.tooShort', params: { n: ctx.min_length != null ? ctx.min_length : 6 } };
   if (e.type === 'string_too_long')
     return { key: 'pwd.tooLong', params: { n: ctx.max_length != null ? ctx.max_length : 128 } };
   if (e.type === 'password_complexity') {

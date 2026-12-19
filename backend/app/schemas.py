@@ -790,12 +790,12 @@ class ApiKeyCreateResponse(BaseModel):
 
 
 # -------- Auth --------
-# Passwort-Policy: 12 Zeichen Mindestlänge plus vier Zeichenklassen
+# Passwort-Policy: 6 Zeichen Mindestlänge plus vier Zeichenklassen
 # (Groß/Klein/Zahl/Sonderzeichen). NIST 800-63B erlaubt es, Komplexität
 # wegzulassen, aber Org-/Audit-Anforderungen verlangen sie häufig —
 # wir setzen sie deshalb explizit durch. Max 128 ist DoS-Schutz: ein
 # 10-MB-„Passwort" würde sonst den Argon2-Worker blockieren.
-MIN_PASSWORD_LENGTH = 12
+MIN_PASSWORD_LENGTH = 6
 MAX_PASSWORD_LENGTH = 128
 
 

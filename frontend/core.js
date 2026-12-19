@@ -693,12 +693,12 @@ function _propagateCsrfToken(token) {
   } catch (_) {}
 }
 
-// Password policy: 12 chars + 4 character classes. Mirrors the
+// Password policy: 6 chars + 4 character classes. Mirrors the
 // server-side rule in schemas.validate_password_complexity — both
 // places must stay in sync. Unicode-property regex so "Ä", "ß", "é"
 // count as letters like on the server (and not as special
 // characters).
-const PWD_MIN_LENGTH = 12;
+const PWD_MIN_LENGTH = 6;
 function validateNewPassword(pw) {
   if (pw.length < PWD_MIN_LENGTH) {
     return tr('pwd.tooShort', { n: PWD_MIN_LENGTH });

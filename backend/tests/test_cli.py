@@ -94,7 +94,7 @@ def test_cli_reset_admin_password_too_short_rejected(db_session, monkeypatch, ca
             "--username",
             user.username,
             "--password",
-            "too-short",
+            "short",
         ]
     )
     assert rc == 1
