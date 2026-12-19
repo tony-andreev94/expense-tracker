@@ -118,8 +118,9 @@ const appState = {
     // controls flip these.
     breakdownKind: 'category', // 'category' | 'tag'
     breakdownDir: 'out',
-    // Breakdown donut: small slices grouped into "Other" unless expanded.
-    breakdownExpanded: false,
+    // Breakdown donut: every slice shown by default; the toggle groups the
+    // small ones into "Rest".
+    breakdownExpanded: true,
     // "Detailanalyse": one category or tag over the shared period. kind,
     // selection (['cat:42'] / ['tag:Urlaub'], same ids as the trend),
     // pickerOpen and pickerFilter drive the shared entity picker; sort orders

@@ -1397,6 +1397,13 @@
         font-weight: 600;
         letter-spacing: -0.01em;
       }
+      .cat-share {
+        margin-left: var(--space-4);
+        font-weight: 500;
+        font-size: var(--fs-caption);
+        color: var(--text2);
+        font-variant-numeric: tabular-nums;
+      }
       .cat-bar-wrap {
         height: var(--cat-bar-h);
         background: var(--hairline-soft);
