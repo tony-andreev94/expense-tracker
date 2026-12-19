@@ -1657,6 +1657,44 @@ async function renderReportTrend(body, txs) {
 
 // ── REPORTS — FORECAST ────────────────────────────────────────────────────────
 
+// How many complete past months the forecast averages over. User-selectable
+// (2–12) via the dropdown at the top of the report; remembered per device.
+const FORECAST_MONTHS_KEY = 'pocketlog.forecastMonths';
+const FORECAST_MONTHS_MIN = 2;
+const FORECAST_MONTHS_MAX = 12;
+const FORECAST_MONTHS_DEFAULT = 3;
+
+function getForecastMonths() {
+  let n = NaN;
+  try {
+    n = parseInt(localStorage.getItem(FORECAST_MONTHS_KEY), 10);
+  } catch (_) {}
+  if (!Number.isFinite(n)) return FORECAST_MONTHS_DEFAULT;
+  return Math.max(FORECAST_MONTHS_MIN, Math.min(FORECAST_MONTHS_MAX, n));
+}
+
+async function setForecastMonths(value) {
+  const n = Math.max(FORECAST_MONTHS_MIN, Math.min(FORECAST_MONTHS_MAX, Math.round(value)));
+  if (!Number.isFinite(n)) return;
+  try {
+    localStorage.setItem(FORECAST_MONTHS_KEY, String(n));
+  } catch (_) {}
+  await renderReport();
+}
+
+function _forecastMonthsPickerMarkup(months) {
+  let options = '';
+  for (let n = FORECAST_MONTHS_MIN; n <= FORECAST_MONTHS_MAX; n++) {
+    options += `<option value="${n}"${n === months ? ' selected' : ''}>${tr('forecast.monthsOption', { n })}</option>`;
+  }
+  return `<div class="range-custom trend-year-picker forecast-months-picker">
+            <label class="range-custom-field">
+              <span>${tr('forecast.basedOn')}</span>
+              <span class="select-wrap"><select aria-label="${_escAttr(tr('forecast.basedOn'))}" data-action-change="setForecastMonths" data-args='["@value#"]'>${options}</select><svg class="ui-icon select-chevron" aria-hidden="true"><use href="#icon-chevron-down" /></svg></span>
+            </label>
+          </div>`;
+}
+
 async function renderReportForecast(body, rangeTxs) {
   const gen = appState.reports.renderGen;
   const today = new Date();
@@ -1664,12 +1702,15 @@ async function renderReportForecast(body, rangeTxs) {
   const todayM = today.getMonth();
   const msDay = 86400000;
 
-  // History: the last 12 complete months before the current month.
+  // History: the last N complete months before the current month
+  // (N = getForecastMonths(), 2–12, default 3).
   // Anchor deliberately "today", not the target month — that way the
   // forecast is based on the most recent real data even when the user
   // looks into the future.
   const histEndDate = new Date(todayY, todayM, 0);
-  const histStartDate = new Date(todayY, todayM - 12, 1);
+  const months = getForecastMonths();
+  const picker = _forecastMonthsPickerMarkup(months);
+  const histStartDate = new Date(todayY, todayM - months, 1);
   const histStartIso = _iso(histStartDate.getFullYear(), histStartDate.getMonth(), 1);
   const histEndIso = _iso(histEndDate.getFullYear(), histEndDate.getMonth(), histEndDate.getDate());
   const histTxs = await loadRangeTxs(histStartIso, histEndIso);
@@ -1677,7 +1718,7 @@ async function renderReportForecast(body, rangeTxs) {
   const histOut = histTxs.filter((t) => t.type === 'out');
 
   if (histOut.length === 0) {
-    body.innerHTML = _emptyState(tr('forecast.notEnough'));
+    body.innerHTML = picker + _emptyState(tr('forecast.notEnough'));
     return;
   }
 
@@ -1762,11 +1803,12 @@ async function renderReportForecast(body, rangeTxs) {
     kind === 'custom' ? `${fmtDate(rangeFromIso)} – ${fmtDate(rangeToIso)}` : _rangeStepperLabel();
 
   body.innerHTML = `
+          ${picker}
           <div class="report-section">
             <div class="forecast-card">
               <div class="forecast-card-label">${cardLabel}</div>
               <div class="forecast-card-value">${fmtCurrency(projected)}</div>
-              <div class="forecast-card-hint">${periodLabel} · ${tr('forecast.basis', { day: daysPassed, total: daysTotal })}</div>
+              <div class="forecast-card-hint">${periodLabel} · ${tr('forecast.basis', { day: daysPassed, total: daysTotal, months })}</div>
             </div>
           </div>
           <div class="report-section">

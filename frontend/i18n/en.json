@@ -484,7 +484,11 @@
     "colCategory": "Category",
     "colCurrent": "Current",
     "colStatus": "Status",
-    "basis": "Day {day} of {total} · based on last 12 months"
+    "basis": "Day {day} of {total} · based on last {months} months",
+
+    "basedOn": "Based on last",
+
+    "monthsOption": "{n} months"
   },
   "importExport": {
     "export": "Export as CSV",

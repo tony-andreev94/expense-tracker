@@ -3413,6 +3413,14 @@
         box-shadow: var(--focus-ring);
         border-radius: var(--r-xs);
       }
+      /* Expense-forecast history picker: one field, a compact centred pill. */
+      .forecast-months-picker {
+        grid-template-columns: auto;
+        margin: 0 auto var(--space-12);
+      }
+      .forecast-months-picker .select-wrap {
+        flex: 0 0 auto;
+      }
       .range-custom-field {
         display: flex;
         flex-direction: row;
