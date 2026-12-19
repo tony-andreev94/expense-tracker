@@ -94,19 +94,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
       - name: Extract image metadata
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
+          # Published only to GitHub's registry:
+          # ghcr.io/<owner>/expense-tracker:{latest,<version>}
           images: |
-            ghcr.io/${{ github.repository_owner }}/pocketlog
-            docker.io/${{ secrets.DOCKERHUB_USERNAME }}/pocketlog
+            ghcr.io/${{ github.repository_owner }}/expense-tracker
           tags: |
             type=raw,value=latest,enable=${{ github.event_name == 'push' || inputs.LATEST }}
             type=raw,value=${{ steps.version.outputs.version }}

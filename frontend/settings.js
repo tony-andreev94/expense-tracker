@@ -475,12 +475,7 @@ async function discardFailedSync() {
 // real rows replace them, then re-render whatever panel is on screen. Replayed
 // writes on /api/recurring need the same treatment, hence the rules reload.
 async function refreshDomainAfterSync() {
-  await Promise.all([
-    loadTags(),
-    loadCategories(),
-    loadBudgets(),
-    loadRecurringRules(),
-  ]);
+  await Promise.all([loadTags(), loadCategories(), loadBudgets(), loadRecurringRules()]);
   renderTagList();
   renderCategories();
   if (appState.nav.activePanel === 'budgets') await renderBudgetsView();

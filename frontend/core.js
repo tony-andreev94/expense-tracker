@@ -693,9 +693,9 @@ function _propagateCsrfToken(token) {
   } catch (_) {}
 }
 
-// Password policy (customised): minimum 6 chars, nothing else. Mirrors
+// Password policy (customised): minimum 12 chars, nothing else. Mirrors
 // MIN_PASSWORD_LENGTH in backend/app/schemas.py — both places must stay in sync.
-const PWD_MIN_LENGTH = 6;
+const PWD_MIN_LENGTH = 12;
 function validateNewPassword(pw) {
   if (pw.length < PWD_MIN_LENGTH) {
     return tr('pwd.tooShort', { n: PWD_MIN_LENGTH });

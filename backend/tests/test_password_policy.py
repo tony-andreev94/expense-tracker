@@ -1,4 +1,4 @@
-"""Passwort-Policy (customised): nur Mindestlänge 6 Zeichen. Die
+"""Passwort-Policy (customised): nur Mindestlänge 12 Zeichen. Die
 Klassen-Helfer werden weiter einzeln getestet, aber nicht mehr erzwungen.
 Greift auf jedem „neuen" Passwort (Setup, Self-Change,
 Admin-Create, Admin-Reset) — Login-Passwort bleibt absichtlich ungeprüft,
@@ -65,7 +65,9 @@ def test_validate_password_complexity_lists_all_missing_classes():
 # ── Schema-Integration: NewPassword (customised policy: length only) ─────
 
 
-@pytest.mark.parametrize("value", ["abcdef", "nur-klein", "123456", "simple-password"])
+@pytest.mark.parametrize(
+    "value", ["abcdefghijkl", "nur-kleinbuchstaben", "123456789012", "simple-password"]
+)
 def test_setup_request_accepts_any_password_of_min_length(value):
     req = schemas.SetupRequest(username="ok", password=value)
     assert req.password == value
@@ -73,15 +75,15 @@ def test_setup_request_accepts_any_password_of_min_length(value):
 
 def test_setup_request_rejects_password_too_short_with_clear_error():
     with pytest.raises(ValidationError) as exc:
-        schemas.SetupRequest(username="ok", password="Ab1!x")
-    assert "6" in str(exc.value) or "short" in str(exc.value).lower()
+        schemas.SetupRequest(username="ok", password="Ab1!xyz-abc")
+    assert "12" in str(exc.value) or "short" in str(exc.value).lower()
 
 
 def test_change_password_request_only_checks_length():
     req = schemas.ChangePasswordRequest(
-        current_password=TEST_PASSWORD, new_password="simple"
+        current_password=TEST_PASSWORD, new_password="simple-password"
     )
-    assert req.new_password == "simple"
+    assert req.new_password == "simple-password"
     with pytest.raises(ValidationError):
         schemas.ChangePasswordRequest(
             current_password=TEST_PASSWORD, new_password="short"
@@ -90,17 +92,18 @@ def test_change_password_request_only_checks_length():
 
 def test_admin_user_create_only_checks_length():
     assert (
-        schemas.AdminUserCreate(username="newone", password="simple").password
-        == "simple"
+        schemas.AdminUserCreate(username="newone", password="simple-password").password
+        == "simple-password"
     )
     with pytest.raises(ValidationError):
-        schemas.AdminUserCreate(username="newone", password="12345")
+        schemas.AdminUserCreate(username="newone", password="12345678901")
 
 
 def test_admin_password_reset_only_checks_length():
-    assert schemas.AdminPasswordReset(new_password="simple").new_password == "simple"
+    reset = schemas.AdminPasswordReset(new_password="simple-password")
+    assert reset.new_password == "simple-password"
     with pytest.raises(ValidationError):
-        schemas.AdminPasswordReset(new_password="12345")
+        schemas.AdminPasswordReset(new_password="12345678901")
 
 
 def test_password_max_length_still_enforced():

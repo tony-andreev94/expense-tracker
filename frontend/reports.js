@@ -870,7 +870,9 @@ function _breakdownDonut(canvasId, g) {
     if (els && els.length && slices[els[0].index]?.other) return true;
     const boxes = chart.$calloutBoxes || [];
     const { x, y } = evt;
-    return boxes.some((b) => slices[b.i]?.other && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1);
+    return boxes.some(
+      (b) => slices[b.i]?.other && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1,
+    );
   };
   chartInsts.breakdown = new Chart(document.getElementById(canvasId), {
     type: 'doughnut',

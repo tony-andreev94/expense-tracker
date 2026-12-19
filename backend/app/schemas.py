@@ -790,11 +790,11 @@ class ApiKeyCreateResponse(BaseModel):
 
 
 # -------- Auth --------
-# Password policy (customised): minimum 6 characters, no character-class
+# Password policy (customised): minimum 12 characters, no character-class
 # rules (NIST 800-63B allows dropping complexity). The class helpers below are
 # kept but no longer enforced on new passwords. Max 128 ist DoS-Schutz: ein
 # 10-MB-„Passwort" würde sonst den Argon2-Worker blockieren.
-MIN_PASSWORD_LENGTH = 6
+MIN_PASSWORD_LENGTH = 12
 MAX_PASSWORD_LENGTH = 128
 
 

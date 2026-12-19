@@ -123,8 +123,8 @@ docker run -d \
   -p 8000:8000 \
   -e PUID=1000 -e PGID=1000 \
   -e TZ=Europe/Berlin \
-  -v /mnt/user/appdata/pocketlog:/config \
-  ghcr.io/anym001/pocketlog:latest
+  -v /mnt/user/appdata/expense-tracker:/config \
+  ghcr.io/tony-andreev94/expense-tracker:latest
 ```
 
 `PUID`/`PGID` determine which host user owns the files under `/config`
@@ -133,7 +133,7 @@ docker run -d \
 ### 2. Initial setup
 
 On first access (`http://<host>:8000`) a setup screen appears. Create the first admin
-account (username + password, minimum 6 characters). Additional users are created by the admin under
+account (username + password, minimum 12 characters). Additional users are created by the admin under
 _Settings → User Management_.
 
 ### External MariaDB (optional)
@@ -159,7 +159,7 @@ docker run -d \
   -e DB_USER=pocketlog \
   -e DB_PASSWORD=your-password \
   -e TZ=Europe/Berlin \
-  ghcr.io/anym001/pocketlog:latest
+  ghcr.io/tony-andreev94/expense-tracker:latest
 ```
 
 > **MariaDB 11.6+ (`innodb_snapshot_isolation`):** From MariaDB 11.6 the
@@ -237,7 +237,7 @@ untrusted networks.
 
 ## Login & Security
 
-- **Password policy**: minimum 6 characters
+- **Password policy**: minimum 12 characters
 - **Brute-force protection**: after several failed attempts an automatic lockout period
   kicks in; admins can lift it via _Reset Password_
 - **Per-IP throttle**: failed logins (and setup probes) are additionally counted per
@@ -335,8 +335,8 @@ docker run -d \
   -e DB_HOST=mariadb -e DB_NAME=pocketlog \
   -e DB_USER=pocketlog -e DB_PASSWORD=your-password \
   -e LOG_FILE=/config/logs/audit.log \
-  -v /mnt/user/appdata/pocketlog:/config \
-  ghcr.io/anym001/pocketlog:latest
+  -v /mnt/user/appdata/expense-tracker:/config \
+  ghcr.io/tony-andreev94/expense-tracker:latest
 ```
 
 Writes **in addition** to `docker logs` into the file (rotating; size/count via
@@ -345,7 +345,7 @@ automatically. If the file is not writable, the app continues and logs only to
 `stderr` (with a warning). The mounted `/config` folder persists across container
 updates.
 
-> **Unraid:** Map `/config` to `/mnt/user/appdata/pocketlog` in the template
+> **Unraid:** Map `/config` to `/mnt/user/appdata/expense-tracker` in the template
 > and set `LOG_FILE=/config/logs/audit.log` — the entire app state then lives
 > under a single path in your appdata share.
 
@@ -428,7 +428,7 @@ Resets the password and any lockout; a new password must be set on the next logi
 Published to **GHCR** and **Docker Hub** — use whichever you prefer:
 
 ```
-docker pull ghcr.io/anym001/pocketlog:<tag>
+docker pull ghcr.io/tony-andreev94/expense-tracker:<tag>
 docker pull anym001/pocketlog:<tag>      # Docker Hub
 ```
 
