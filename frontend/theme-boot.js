@@ -14,23 +14,27 @@ window.assetUrl = function (path) {
   return path + '?v=' + (meta ? meta.getAttribute('content') : '');
 };
 
-// Single early decision for the active theme. Sets two attributes:
-//   data-theme  — the user's preference: 'dark' | 'light' | (none = system)
-//   data-dark   — the effective, resolved value used for CSS theming
-// CSS only reads data-dark, so light tokens live in :root and dark tokens
-// live in one html[data-dark='true'] block.
+// Single early decision for the active theme. Three themes:
+//   'light' (default), 'dark' (dark gray), 'black' (true black for OLED).
+// Anything else (incl. the legacy 'system' value) resolves to 'light'.
+// Sets two attributes on <html>:
+//   data-theme  — the resolved theme: 'light' | 'dark' | 'black'
+//   data-dark   — 'true' for both dark themes (shared dark styling)
+// Light tokens live in :root, dark tokens in html[data-dark='true'], and the
+// true-black overrides in html[data-theme='black']. Keep in sync with
+// applyTheme() in settings.js.
 (function () {
   var html = document.documentElement;
-  var manual = null;
+  var theme = null;
   try {
-    manual = localStorage.getItem('pocketlog.theme');
+    theme = localStorage.getItem('pocketlog.theme');
   } catch (e) {}
-  if (manual === 'dark' || manual === 'light') {
-    html.setAttribute('data-theme', manual);
-  }
-  var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  var isDark = manual === 'dark' || (manual !== 'light' && prefersDark);
-  html.setAttribute('data-dark', isDark ? 'true' : 'false');
+  if (theme !== 'dark' && theme !== 'black') theme = 'light';
+  html.setAttribute('data-theme', theme);
+  html.setAttribute('data-dark', theme === 'light' ? 'false' : 'true');
+  var bg = { light: '#f2f2f7', dark: '#1c1c1e', black: '#000000' }[theme];
+  var metas = document.querySelectorAll('meta[name="theme-color"]');
+  for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', bg);
 })();
 
 // Restore the sidebar-collapsed state before first paint so the

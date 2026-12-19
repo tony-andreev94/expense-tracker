@@ -272,34 +272,34 @@
          ============================================================ */
       html[data-dark='true'] {
         color-scheme: dark;
-        /* Grouped model in dark: the page keeps the familiar warm near-black,
+        /* Grouped model in dark: a neutral dark-gray page (no warm tint),
            cards sit a step lighter so they lift off the canvas (mirrors the
            light-mode grouped look, iOS-style). */
-        --bg-grouped: #0f0e0c;
-        --bg-canvas: #221e19;
+        --bg-grouped: #1c1c1e;
+        --bg-canvas: #2c2c2e;
 
-        --glass-thin: rgba(38, 35, 30, 0.82);
-        --glass-chrome: rgba(22, 20, 17, 0.88);
+        --glass-thin: rgba(44, 44, 46, 0.82);
+        --glass-chrome: rgba(28, 28, 30, 0.88);
 
-        --hairline: rgba(209, 207, 197, 0.14);
-        --hairline-soft: rgba(209, 207, 197, 0.07);
-        --chip-outline: #45433a;
+        --hairline: rgba(255, 255, 255, 0.12);
+        --hairline-soft: rgba(255, 255, 255, 0.06);
+        --chip-outline: #48484a;
         --edge-dark: rgba(0, 0, 0, 0.4);
 
         --shadow-soft:
-          inset 0 0.5px 0 rgba(209, 207, 197, 0.12), inset 0 -0.5px 0 rgba(0, 0, 0, 0.4),
+          inset 0 0.5px 0 rgba(255, 255, 255, 0.08), inset 0 -0.5px 0 rgba(0, 0, 0, 0.4),
           0 1px 2px rgba(0, 0, 0, 0.5), 0 6px 24px -8px rgba(0, 0, 0, 0.6);
         --shadow-elevated:
-          inset 0 0.5px 0 rgba(209, 207, 197, 0.16), inset 0 -0.5px 0 rgba(0, 0, 0, 0.5),
+          inset 0 0.5px 0 rgba(255, 255, 255, 0.1), inset 0 -0.5px 0 rgba(0, 0, 0, 0.5),
           0 2px 6px rgba(0, 0, 0, 0.4), 0 18px 60px -12px rgba(0, 0, 0, 0.7);
         --shadow-floating:
-          inset 0 1px 0 rgba(209, 207, 197, 0.18), 0 4px 16px rgba(0, 0, 0, 0.5),
+          inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 16px rgba(0, 0, 0, 0.5),
           0 28px 80px -16px rgba(0, 0, 0, 0.85);
 
-        /* Text — inverted slate scale */
-        --text: #f0eee6;
-        --text2: #b0ada6;
-        --text3: #87867f;
+        /* Text — neutral gray scale */
+        --text: #f2f2f7;
+        --text2: #aeaeb2;
+        --text3: #8e8e93;
 
         /* Accents — lighter clay & olive for dark backgrounds */
         --accent: #e8926e;
@@ -322,6 +322,30 @@
           inset 0 0.5px 0 rgba(255, 255, 255, 0.25),
           0 2px 8px rgba(0, 0, 0, 0.4),
           0 8px 24px -4px rgba(0, 0, 0, 0.5);
+      }
+
+      /* ============================================================
+         TRUE DARK (OLED) — html[data-theme='black'] also carries
+         data-dark='true', so it inherits every dark rule above and only
+         swaps the surfaces to pitch black. Cards sit a hair above black
+         so they stay visible; shadows are dropped (invisible on black),
+         hairlines a touch stronger to separate surfaces instead.
+         ============================================================ */
+      html[data-theme='black'] {
+        --bg-grouped: #000000;
+        --bg-canvas: #121212;
+
+        --glass-thin: rgba(18, 18, 18, 0.85);
+        --glass-chrome: rgba(0, 0, 0, 0.9);
+
+        --hairline: rgba(255, 255, 255, 0.14);
+        --hairline-soft: rgba(255, 255, 255, 0.08);
+        --chip-outline: #3a3a3c;
+
+        --shadow-soft: inset 0 0.5px 0 rgba(255, 255, 255, 0.06);
+        --shadow-elevated: inset 0 0.5px 0 rgba(255, 255, 255, 0.08), 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+        --shadow-floating: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+        --shadow-floating-strip: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
       }
 
       * {
@@ -4405,8 +4429,12 @@
           --glass-card: var(--bg-canvas);
         }
         html[data-dark='true'] {
-          --glass-thin: rgba(38, 35, 30, 0.92);
-          --glass-chrome: rgba(22, 20, 17, 1);
+          --glass-thin: rgba(44, 44, 46, 0.92);
+          --glass-chrome: rgba(28, 28, 30, 1);
+        }
+        html[data-theme='black'] {
+          --glass-thin: rgba(18, 18, 18, 0.96);
+          --glass-chrome: rgba(0, 0, 0, 1);
         }
       }
       @media (prefers-reduced-transparency: reduce) {
@@ -4419,8 +4447,12 @@
           --glass-card: var(--bg-canvas);
         }
         html[data-dark='true'] {
-          --glass-thin: rgba(38, 35, 30, 0.92);
-          --glass-chrome: rgba(22, 20, 17, 1);
+          --glass-thin: rgba(44, 44, 46, 0.92);
+          --glass-chrome: rgba(28, 28, 30, 1);
+        }
+        html[data-theme='black'] {
+          --glass-thin: rgba(18, 18, 18, 0.96);
+          --glass-chrome: rgba(0, 0, 0, 1);
         }
       }
 

@@ -550,7 +550,7 @@ Currency = Annotated[str, AfterValidator(_normalise_currency)]
 
 
 class SettingsOut(BaseModel):
-    theme: Literal["system", "light", "dark"]
+    theme: Literal["system", "light", "dark", "black"]
     default_view: Literal["transactions", "categories"]
     locale: str
     currency: str
@@ -559,7 +559,7 @@ class SettingsOut(BaseModel):
 
 
 class SettingsUpdate(BaseModel):
-    theme: Literal["system", "light", "dark"] | None = None
+    theme: Literal["system", "light", "dark", "black"] | None = None
     default_view: Literal["transactions", "categories"] | None = None
     locale: Locale | None = None
     currency: Currency | None = None
@@ -605,7 +605,7 @@ BackupTagName = Annotated[
 
 
 class BackupSettings(BaseModel):
-    theme: Literal["system", "light", "dark"] = "system"
+    theme: Literal["system", "light", "dark", "black"] = "light"
     default_view: Literal["transactions", "categories"] = "transactions"
     locale: Locale = "de-DE"
     currency: Currency = "EUR"

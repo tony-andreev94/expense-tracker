@@ -190,7 +190,7 @@ class UserSettings(Base):
     user_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
-    theme: Mapped[str] = mapped_column(String(16), nullable=False, default="system")
+    theme: Mapped[str] = mapped_column(String(16), nullable=False, default="light")
     default_view: Mapped[str] = mapped_column(
         String(32), nullable=False, default="transactions"
     )

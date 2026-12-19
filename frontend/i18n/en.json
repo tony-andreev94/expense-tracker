@@ -114,6 +114,8 @@
     "themeSystem": "System",
     "themeLight": "Light",
     "themeDark": "Dark",
+
+    "themeBlack": "True dark",
     "startView": "Start view",
     "startTransactions": "Transactions",
     "startCategories": "Categories",

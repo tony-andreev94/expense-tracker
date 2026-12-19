@@ -529,26 +529,25 @@ function syncDisplaySelects() {
 // ── THEME ─────────────────────────────────────────────────────────────────────
 const THEME_KEY = 'pocketlog.theme';
 
-function applyTheme(theme) {
-  const html = document.documentElement;
-  if (theme === 'dark' || theme === 'light') {
-    html.setAttribute('data-theme', theme);
-  } else {
-    html.removeAttribute('data-theme');
-  }
-  // Re-resolve data-dark so CSS picks up the change.
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const isDark = theme === 'dark' || (theme !== 'light' && prefersDark);
-  html.setAttribute('data-dark', isDark ? 'true' : 'false');
+// Three themes: 'light' (default), 'dark' (dark gray), 'black' (true black,
+// OLED). Unknown values — including the legacy 'system' — resolve to light.
+// Mirrors theme-boot.js, which applies the same before first paint.
+const THEMES = ['light', 'dark', 'black'];
+const THEME_BG = { light: '#f2f2f7', dark: '#1c1c1e', black: '#000000' };
+
+function _normaliseTheme(theme) {
+  return THEMES.includes(theme) ? theme : 'light';
 }
 
-// Follow live OS-theme changes while the user is in 'system' mode.
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-  const manual = localStorage.getItem(THEME_KEY);
-  if (manual === 'dark' || manual === 'light') return;
-  document.documentElement.setAttribute('data-dark', e.matches ? 'true' : 'false');
-  if (appState.nav.activePanel === 'charts') renderReport();
-});
+function applyTheme(theme) {
+  const t = _normaliseTheme(theme);
+  const html = document.documentElement;
+  html.setAttribute('data-theme', t);
+  html.setAttribute('data-dark', t === 'light' ? 'false' : 'true');
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((m) => m.setAttribute('content', THEME_BG[t]));
+}
 
 function saveTheme(theme) {
   localStorage.setItem(THEME_KEY, theme);
@@ -558,7 +557,7 @@ function saveTheme(theme) {
 }
 
 function loadTheme() {
-  return localStorage.getItem(THEME_KEY) || 'system';
+  return _normaliseTheme(localStorage.getItem(THEME_KEY));
 }
 
 // ── SETTINGS BACKUP (server) ──────────────────────────────────────────────────
@@ -577,7 +576,7 @@ async function reconcileSettingsFromServer() {
     return; // offline / unreachable → localStorage wins
   }
   if (!s || s.offline) return;
-  if (s.theme && s.theme !== loadTheme()) {
+  if (s.theme && THEMES.includes(s.theme) && s.theme !== loadTheme()) {
     localStorage.setItem(THEME_KEY, s.theme);
     applyTheme(s.theme);
   }

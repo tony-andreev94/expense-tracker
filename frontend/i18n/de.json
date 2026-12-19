@@ -114,6 +114,8 @@
     "themeSystem": "System",
     "themeLight": "Hell",
     "themeDark": "Dunkel",
+
+    "themeBlack": "Echtes Schwarz",
     "startView": "Startansicht",
     "startTransactions": "Buchungsübersicht",
     "startCategories": "Kategorienübersicht",
