@@ -3411,6 +3411,13 @@
         box-shadow: var(--focus-ring);
         border-radius: var(--r-xs);
       }
+      /* The picker's select is transparent, so Chromium on Windows paints
+         its open option list white while the options keep the theme's light
+         text in dark mode. Give the list the theme's own surface and text. */
+      .trend-year-picker select option {
+        background-color: var(--bg-canvas);
+        color: var(--text);
+      }
       /* Expense-forecast history picker: one field, a compact centred pill. */
       .forecast-months-picker {
         grid-template-columns: auto;
