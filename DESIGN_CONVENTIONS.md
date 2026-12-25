@@ -444,6 +444,9 @@ Reference: [HIG: App Icons](https://developer.apple.com/design/human-interface-g
   dark or neutral background).
 - **Build hygiene:** PNG, sRGB, no alpha in the Apple touch icon.
   Keep the source as SVG in the repo; export PNGs from SVG.
+- **Logo lockup** (drawer / sidebar head, `.drawer-head-title`): app icon (inline
+  SVG `.brand-mark`, same artwork as `icons/icon.svg`) + name in DM Sans 750.
+  "Pocket" uses `--text`, "Log" uses `--brand`, so it adapts to every theme.
 
 ## Icons in the UI
 

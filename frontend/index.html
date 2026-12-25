@@ -379,7 +379,26 @@
     <!-- DRAWER -->
     <div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menü" data-i18n-attr="aria-label:menu.title">
       <div class="drawer-head">
-        <h2 class="drawer-head-title">Pocket<span>Log</span></h2>
+        <h2 class="drawer-head-title">
+          <!-- App icon inline (same artwork as icons/icon.svg) so it never lags
+               behind a cached image; the name follows the theme's tokens. -->
+          <svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true">
+            <defs>
+              <linearGradient id="brandMarkBg" x1="0" y1="0" x2="0.6" y2="1">
+                <stop offset="0" stop-color="#E58A68" />
+                <stop offset="1" stop-color="#BE4D28" />
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="114" fill="url(#brandMarkBg)" />
+            <g transform="translate(0 -11)">
+              <circle cx="256" cy="176" r="106" fill="#FFCB7D"/>
+              <path d="M299 137A46 46 0 1 0 299 199M204 158H270M204 179H262" fill="none" stroke="#BE4D28" stroke-width="16" stroke-linecap="round"/>
+              <path d="M120 236H392Q410 236 410 254V366Q410 390 389 400L275 455Q256 464 237 455L123 400Q102 390 102 366V254Q102 236 120 236Z" fill="#FFF8F1"/>
+              <path d="M130 268V362Q130 372 139 377L256 433M382 268V362Q382 372 373 377L256 433" stroke="#BE4D28" stroke-width="9" stroke-linecap="round" stroke-dasharray="22 19.2" fill="none"/>
+            </g>
+          </svg>
+          <span class="brand-name">Pocket<span>Log</span></span>
+        </h2>
         <button class="drawer-close-btn" data-action="closeDrawer" aria-label="Menü schließen" data-i18n-attr="aria-label:menu.close">
           <svg class="ui-icon" aria-hidden="true"><use href="#icon-close" /></svg>
         </button>

@@ -98,6 +98,7 @@
 
         /* Accents — clay & olive from html-effectiveness */
         --accent: #d97757;
+        --brand: #be4d28; /* "Log" in the logo — the app icon's terracotta */
         --accent-2: #c4694a;
         --accent-tint: rgba(217, 119, 87, 0.15);
         --green: #788c5d;
@@ -303,6 +304,7 @@
 
         /* Accents — lighter clay & olive for dark backgrounds */
         --accent: #e8926e;
+        --brand: var(--accent);
         --accent-2: #f0aa88;
         --accent-tint: rgba(232, 146, 110, 0.2);
         --green: #9ab07a;
@@ -1813,19 +1815,27 @@
         justify-content: space-between;
         gap: var(--space-12);
       }
+      /* Logo lockup: app icon + name. DM Sans (not the display serif) to match
+         the icon's rounded shapes; colours come from tokens, so the name is dark
+         on the light theme and light on both dark themes. */
       .drawer-head-title {
-        font-family: var(--font-display);
+        display: flex;
+        align-items: center;
+        gap: var(--space-8);
+        font-family: var(--font-body);
         font-size: var(--fs-title);
-        font-weight: 400;
+        font-weight: 750;
         color: var(--text);
-        letter-spacing: -0.015em;
+        letter-spacing: -0.03em;
         line-height: 1.25;
       }
-      .drawer-head-title span {
-        background: linear-gradient(135deg, var(--accent), var(--accent-2));
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
+      .brand-mark {
+        width: 1.4em;
+        height: 1.4em;
+        flex-shrink: 0;
+      }
+      .brand-name > span {
+        color: var(--brand);
       }
       .drawer-close-btn {
         width: var(--btn-chrome-size);
