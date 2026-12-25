@@ -4789,16 +4789,23 @@
         padding: var(--space-24) var(--space-20) var(--space-20);
         box-shadow: var(--shadow-elevated);
       }
+      /* Stacked logo: the drawer head's lockup with the icon above the name. */
       .auth-brand {
-        font-family: 'DM Serif Display', serif;
-        font-weight: 400;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-12);
+        font-family: var(--font-body);
+        font-weight: 750;
         font-size: var(--fs-title);
         color: var(--text);
-        margin: 0 0 var(--space-4);
-        text-align: center;
+        letter-spacing: -0.03em;
+        line-height: 1.25;
+        margin: 0 0 var(--space-12);
       }
-      .auth-brand span {
-        color: var(--accent);
+      .auth-brand .brand-mark {
+        width: 3em;
+        height: 3em;
       }
       .auth-headline {
         font-size: var(--fs-headline);
